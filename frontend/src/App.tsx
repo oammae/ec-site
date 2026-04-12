@@ -5,6 +5,7 @@ import { useTheme } from './ThemeProvider'
 import ProductList from './pages/ProductList'
 import ProductDetail from './pages/ProductDetail'
 import CartPage from './pages/CartPage'
+import OrdersPage from './pages/OrdersPage'
 
 export default function App() {
   const { darkMode, toggleTheme } = useTheme()
@@ -23,6 +24,12 @@ export default function App() {
           },
           {
             type: 'button',
+            iconName: 'file',
+            text: '注文履歴',
+            onClick: () => navigate('/orders'),
+          },
+          {
+            type: 'button',
             iconName: darkMode ? 'star-filled' : 'star',
             text: darkMode ? 'ライトモード' : 'ダークモード',
             onClick: toggleTheme,
@@ -34,6 +41,7 @@ export default function App() {
           <Route path="/" element={<ProductList />} />
           <Route path="/products/:id" element={<ProductDetail />} />
           <Route path="/cart" element={<CartPage />} />
+          <Route path="/orders" element={<OrdersPage />} />
         </Routes>
       </div>
     </>

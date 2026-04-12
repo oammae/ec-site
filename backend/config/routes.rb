@@ -9,5 +9,8 @@ Rails.application.routes.draw do
     resource :cart, only: [:show] do
       resources :items, controller: 'cart_items', only: [:create, :update, :destroy]
     end
+
+    # order
+    rosource :orders, only: [:index, :show, :create]
   end
 end

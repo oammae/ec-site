@@ -82,7 +82,10 @@ export default function CartPage() {
           <Container>
             <SpaceBetween direction="horizontal" size="l">
               <Box fontSize="heading-l" fontWeight="bold">合計: ¥{total.toLocaleString()}</Box>
-              <Button variant="primary">注文に進む</Button>
+              <Button variant="primary" onClick={async () => {
+                const res = await fetch(`${API_URL}/orders`, { method: 'POST', headers: HEADERS })
+                if (res.ok) navigate('/orders')
+              }}>注文に進む</Button>
             </SpaceBetween>
           </Container>
         )}
