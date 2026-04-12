@@ -194,3 +194,32 @@ backend コンテナ (Rails)
 - `resource`（単数）は URL に ID なし、`resources`（複数）は ID あり
 - MVC のモデルとコントローラは 1 対 1 ではない（同じモデルを複数コントローラで使う）
 - Gemfile 変更後は `bundle install` + `docker compose build` が必要
+
+## Cognito の JWT 認証フロー
+
+```
+1. React → Cognito: ログイン
+2. Cognito → React: JWT トークン
+3. React → Rails: Authorization: Bearer <JWT>
+4. Rails → Cognito 公開鍵で検証 → ユーザー ID 取得
+```
+
+## CloudFront + S3 + Presigned URL（まとめ）
+
+- アップロード: ブラウザ → S3 直接（Presigned URL、5分有効）
+- 表示: ブラウザ → CloudFront → S3（OAC）
+- S3 を公開にしない。CloudFront 経由のみ
+
+## ECS デプロイで学んだこと
+
+- S3 バケット名はグローバルで一意。アカウントを変えても同名は使えない
+- database.yml の環境変数名が CDK と一致していないと DB 接続エラー
+- スタンドアロンタスクが失敗する場合は ECS Exec で直接実行が確実
+- CORS の ALLOWED_ORIGINS は環境変数で管理し、CDK から ALB ドメインを渡す
+
+## DevOps Agent と障害注入
+
+- CloudWatch アラームの発火だけでは自動調査は開始されない
+- 自動調査には webhook（Event Channel）の設定が必要 → 次回対応
+- 手動での調査開始は DevOps Agent コンソールから可能
+- 障害注入は `aws ecs update-service --desired-count 0` が一番シンプル
