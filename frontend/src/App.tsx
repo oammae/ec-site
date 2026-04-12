@@ -2,6 +2,7 @@ import { Routes, Route, useNavigate } from 'react-router-dom'
 import '@cloudscape-design/global-styles/index.css'
 import TopNavigation from '@cloudscape-design/components/top-navigation'
 import { useTheme } from './ThemeProvider'
+import { useAuth } from './AuthProvider'
 import ProductList from './pages/ProductList'
 import ProductDetail from './pages/ProductDetail'
 import CartPage from './pages/CartPage'
@@ -9,9 +10,11 @@ import OrdersPage from './pages/OrdersPage'
 import OrderDetailPage from './pages/OrderDetailPage'
 import AdminProducts from './pages/admin/AdminProducts'
 import AdminProductForm from './pages/admin/AdminProductForm'
+import LoginPage from './pages/LoginPage'
 
 export default function App() {
   const { darkMode, toggleTheme } = useTheme()
+  const { isAuthenticated, email, signOut } = useAuth()
   const navigate = useNavigate()
 
   return (
@@ -37,6 +40,18 @@ export default function App() {
             text: '管理',
             onClick: () => navigate('/admin/products'),
           },
+          ...(isAuthenticated
+            ? [{
+                type: 'button' as const,
+                text: `${email}（ログアウト）`,
+                onClick: () => signOut(),
+              }]
+            : [{
+                type: 'button' as const,
+                text: 'ログイン',
+                onClick: () => navigate('/login'),
+              }]
+          ),
           {
             type: 'button',
             iconName: darkMode ? 'star-filled' : 'star',
@@ -55,6 +70,7 @@ export default function App() {
           <Route path="/admin/products" element={<AdminProducts />} />
           <Route path="/admin/products/new" element={<AdminProductForm />} />
           <Route path="/admin/products/:id/edit" element={<AdminProductForm />} />
+          <Route path="/login" element={<LoginPage />} />
         </Routes>
       </div>
     </>

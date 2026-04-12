@@ -31,6 +31,8 @@ services:
       AWS_PROFILE: user01
       S3_BUCKET: ec-site-product-images
       CLOUDFRONT_DOMAIN: d2z3lb4634ksd2.cloudfront.net
+      COGNITO_USER_POOL_ID: ap-northeast-1_EycBcB80k
+      COGNITO_CLIENT_ID: 6vknkcubbuaduo6g1geirmh09b
     volumes:
       - ./backend:/rails
       - ~/.aws:/root/.aws:ro
