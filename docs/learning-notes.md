@@ -68,3 +68,44 @@ GitHub, Shopify, Airbnb, Basecamp, Cookpad, freee など。
 | S3 + CloudFront | ほぼ落ちない、安い | 障害デモがしにくい |
 
 今回は障害デモのために ECS に配置。将来 S3 + CloudFront への移行も容易。
+
+## Docker でのアプリ生成テクニック
+
+ローカルに Ruby や Node.js をインストールしなくても、Docker コンテナ内でアプリを生成できる。
+
+```bash
+# コンテナ内で rails new を実行し、ファイルをローカルに書き出す
+docker run --rm -v "$(pwd)/backend:/app" ec-site-setup rails new . --api ...
+```
+
+- `--rm` — コマンド実行後にコンテナを自動削除（使い捨て）
+- `-v "$(pwd)/backend:/app"` — ローカルの `backend/` をコンテナ内の `/app` にマウント
+- コンテナ内で生成されたファイルがマウント経由でローカルに残る
+- コンテナ自体は削除される（ファイルだけ手元に残る）
+
+React も同じ考え方:
+```bash
+docker run --rm -v "$(pwd)/frontend:/app" -w /app node:22-slim npx -y create-vite@latest . -- --template react-ts
+```
+
+## フロントエンドとバックエンドの通信
+
+### docker-compose 内のコンテナ間通信
+
+同じ docker-compose 内のサービスはサービス名で通信できる:
+- `backend` → `db:5432` （Rails から PostgreSQL）
+
+### ブラウザからの通信（フロント → バック）
+
+React はブラウザで動く JavaScript なので、docker-compose のネットワークの外にいる。
+
+```
+ブラウザ (React)
+  ↓ http://localhost:3000/api/products
+ホストマシン
+  ↓ ポートフォワード (docker-compose の ports: "3000:3000")
+backend コンテナ (Rails)
+```
+
+- React からは `localhost:3000` でアクセスする（サービス名 `backend` ではない）
+- ポートが違う（5173 vs 3000）ので CORS 設定が必要
