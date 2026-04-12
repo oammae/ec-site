@@ -58,6 +58,7 @@ export default function ProductList() {
           cardDefinition={{
             header: item => <Button variant="inline-link" onClick={() => navigate(`/products/${item.id}`)}>{item.name}</Button>,
             sections: [
+              { id: 'image', content: item => item.image_url ? <img src={item.image_url} alt={item.name} style={{ width: '100%', maxHeight: '150px', objectFit: 'cover', borderRadius: '4px' }} /> : null },
               { id: 'description', content: item => item.description },
               { id: 'price', header: '価格', content: item => <Box fontWeight="bold">¥{item.price.toLocaleString()}</Box> },
               { id: 'category', header: 'カテゴリ', content: item => item.category.name },

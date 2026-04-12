@@ -10,6 +10,7 @@ import Select from '@cloudscape-design/components/select'
 import Button from '@cloudscape-design/components/button'
 import SpaceBetween from '@cloudscape-design/components/space-between'
 import ContentLayout from '@cloudscape-design/components/content-layout'
+import Box from '@cloudscape-design/components/box'
 
 type Category = { id: number; name: string }
 
@@ -25,6 +26,8 @@ export default function AdminProductForm() {
   const [price, setPrice] = useState('')
   const [categoryId, setCategoryId] = useState<string | null>(null)
   const [categories, setCategories] = useState<Category[]>([])
+  const [imageUrl, setImageUrl] = useState<string | null>(null)
+  const [uploading, setUploading] = useState(false)
 
   useEffect(() => {
     fetch(`${API_URL}/categories`).then(r => r.json()).then(setCategories)
@@ -34,12 +37,30 @@ export default function AdminProductForm() {
         setDescription(p.description)
         setPrice(String(p.price))
         setCategoryId(String(p.category.id))
+        setImageUrl(p.image_url)
       })
     }
   }, [id])
 
+  const handleImageUpload = async (file: File) => {
+    setUploading(true)
+    // 1. Presigned URL を取得
+    const res = await fetch(`${API_URL}/presigned_url?filename=${file.name}&content_type=${file.type}`)
+    const { upload_url, image_url } = await res.json()
+
+    // 2. S3 に直接アップロード
+    await fetch(upload_url, {
+      method: 'PUT',
+      headers: { 'Content-Type': file.type },
+      body: file,
+    })
+
+    setImageUrl(image_url)
+    setUploading(false)
+  }
+
   const handleSubmit = async () => {
-    const body = { name, description, price: Number(price), category_id: Number(categoryId) }
+    const body = { name, description, price: Number(price), category_id: Number(categoryId), image_url: imageUrl }
     const url = isEdit ? `${API_URL}/products/${id}` : `${API_URL}/products`
     const method = isEdit ? 'PATCH' : 'POST'
     const res = await fetch(url, {
@@ -75,6 +96,13 @@ export default function AdminProductForm() {
                 options={categories.map(c => ({ value: String(c.id), label: c.name }))}
                 placeholder="カテゴリを選択"
               />
+            </FormField>
+            <FormField label="商品画像">
+              <SpaceBetween size="s">
+                <input type="file" accept="image/*" onChange={e => e.target.files?.[0] && handleImageUpload(e.target.files[0])} />
+                {uploading && <Box>アップロード中...</Box>}
+                {imageUrl && <img src={imageUrl} alt="プレビュー" style={{ maxWidth: '200px', borderRadius: '8px' }} />}
+              </SpaceBetween>
             </FormField>
           </SpaceBetween>
         </Form>

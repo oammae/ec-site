@@ -15,6 +15,7 @@ Rails.application.routes.draw do
     namespace :admin do
       resources :categories, only: [:index, :create, :update, :destroy]
       resources :products
+      resource :presigned_url, only: [:show], controller: 'presigned_url'
     end
   end
 end
