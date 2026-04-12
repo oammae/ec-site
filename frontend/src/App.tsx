@@ -7,6 +7,8 @@ import ProductDetail from './pages/ProductDetail'
 import CartPage from './pages/CartPage'
 import OrdersPage from './pages/OrdersPage'
 import OrderDetailPage from './pages/OrderDetailPage'
+import AdminProducts from './pages/admin/AdminProducts'
+import AdminProductForm from './pages/admin/AdminProductForm'
 
 export default function App() {
   const { darkMode, toggleTheme } = useTheme()
@@ -31,6 +33,12 @@ export default function App() {
           },
           {
             type: 'button',
+            iconName: 'settings',
+            text: '管理',
+            onClick: () => navigate('/admin/products'),
+          },
+          {
+            type: 'button',
             iconName: darkMode ? 'star-filled' : 'star',
             text: darkMode ? 'ライトモード' : 'ダークモード',
             onClick: toggleTheme,
@@ -44,6 +52,9 @@ export default function App() {
           <Route path="/cart" element={<CartPage />} />
           <Route path="/orders" element={<OrdersPage />} />
           <Route path="/orders/:id" element={<OrderDetailPage />} />
+          <Route path="/admin/products" element={<AdminProducts />} />
+          <Route path="/admin/products/new" element={<AdminProductForm />} />
+          <Route path="/admin/products/:id/edit" element={<AdminProductForm />} />
         </Routes>
       </div>
     </>
