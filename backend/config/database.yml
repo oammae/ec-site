@@ -88,9 +88,7 @@ test:
 production:
   primary: &primary_production
     <<: *default
-    database: ec_site_production
-    username: ec_site
-    password: <%= ENV["EC_SITE_DATABASE_PASSWORD"] %>
+    database: <%= ENV.fetch("DATABASE_NAME", "ec_site_production") %>
   cache:
     <<: *primary_production
     database: ec_site_production_cache

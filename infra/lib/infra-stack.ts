@@ -270,6 +270,9 @@ export class InfraStack extends cdk.Stack {
       healthCheck: { path: '/', interval: cdk.Duration.seconds(30) },
     });
 
+    // Backend に ALB ドメインを環境変数で渡す（CORS 用）
+    backendTaskDef.defaultContainer!.addEnvironment('ALLOWED_ORIGINS', `http://${alb.loadBalancerDnsName}`);
+
     // ============================================================
     // 出力
     // ============================================================
