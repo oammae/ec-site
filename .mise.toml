@@ -1,0 +1,7 @@
+[tools]
+ruby = "3.4.1"
+node = "22"
+
+[env]
+AWS_PROFILE = "user01"
+AWS_DEFAULT_REGION = "ap-northeast-1"
