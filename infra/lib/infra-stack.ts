@@ -12,6 +12,7 @@ import * as rds from 'aws-cdk-lib/aws-rds';
 import * as logs from 'aws-cdk-lib/aws-logs';
 import * as iam from 'aws-cdk-lib/aws-iam';
 import * as ssm from 'aws-cdk-lib/aws-ssm';
+import * as cloudwatch from 'aws-cdk-lib/aws-cloudwatch';
 
 export class InfraStack extends cdk.Stack {
   constructor(scope: Construct, id: string, props?: cdk.StackProps) {
@@ -254,7 +255,7 @@ export class InfraStack extends cdk.Stack {
     });
 
     // ALB ルーティング: /api/* → Backend, それ以外 → Frontend
-    listener.addTargets('BackendTarget', {
+    const backendTargetGroup = listener.addTargets('BackendTarget', {
       port: 3000,
       protocol: elbv2.ApplicationProtocol.HTTP,
       targets: [backendService],
@@ -263,7 +264,7 @@ export class InfraStack extends cdk.Stack {
       healthCheck: { path: '/up', interval: cdk.Duration.seconds(30) },
     });
 
-    listener.addTargets('FrontendTarget', {
+    const frontendTargetGroup = listener.addTargets('FrontendTarget', {
       port: 80,
       protocol: elbv2.ApplicationProtocol.HTTP,
       targets: [frontendService],
@@ -272,6 +273,74 @@ export class InfraStack extends cdk.Stack {
 
     // Backend に ALB ドメインを環境変数で渡す（CORS 用）
     backendTaskDef.defaultContainer!.addEnvironment('ALLOWED_ORIGINS', `http://${alb.loadBalancerDnsName}`);
+
+    // ============================================================
+    // 11. CloudWatch アラーム — DevOps Agent が自動検知して調査開始
+    // ============================================================
+
+    new cloudwatch.Alarm(this, 'BackendCpuAlarm', {
+      metric: backendService.metricCpuUtilization(),
+      threshold: 90,
+      evaluationPeriods: 5,
+      alarmDescription: 'Backend CPU utilization > 90% for 5 minutes',
+    });
+
+    new cloudwatch.Alarm(this, 'Http5xxAlarm', {
+      metric: alb.metric('HTTPCode_ELB_5XX_Count', {
+        statistic: 'Sum',
+        period: cdk.Duration.minutes(1),
+      }),
+      threshold: 10,
+      evaluationPeriods: 1,
+      alarmDescription: 'ALB 5xx errors > 10 per minute',
+      treatMissingData: cloudwatch.TreatMissingData.NOT_BREACHING,
+    });
+
+    new cloudwatch.Alarm(this, 'LatencyAlarm', {
+      metric: alb.metric('TargetResponseTime', {
+        statistic: 'Average',
+        period: cdk.Duration.minutes(1),
+      }),
+      threshold: 3,
+      evaluationPeriods: 3,
+      alarmDescription: 'ALB average response time > 3s for 3 minutes',
+    });
+
+    new cloudwatch.Alarm(this, 'BackendHealthAlarm', {
+      metric: new cloudwatch.Metric({
+        metricName: 'HealthyHostCount',
+        namespace: 'AWS/ApplicationELB',
+        dimensionsMap: {
+          TargetGroup: backendTargetGroup.targetGroupFullName,
+          LoadBalancer: alb.loadBalancerFullName,
+        },
+        statistic: 'Minimum',
+        period: cdk.Duration.minutes(1),
+      }),
+      threshold: 1,
+      evaluationPeriods: 1,
+      comparisonOperator: cloudwatch.ComparisonOperator.LESS_THAN_THRESHOLD,
+      alarmDescription: 'No healthy backend targets',
+      treatMissingData: cloudwatch.TreatMissingData.BREACHING,
+    });
+
+    new cloudwatch.Alarm(this, 'FrontendHealthAlarm', {
+      metric: new cloudwatch.Metric({
+        metricName: 'HealthyHostCount',
+        namespace: 'AWS/ApplicationELB',
+        dimensionsMap: {
+          TargetGroup: frontendTargetGroup.targetGroupFullName,
+          LoadBalancer: alb.loadBalancerFullName,
+        },
+        statistic: 'Minimum',
+        period: cdk.Duration.minutes(1),
+      }),
+      threshold: 1,
+      evaluationPeriods: 1,
+      comparisonOperator: cloudwatch.ComparisonOperator.LESS_THAN_THRESHOLD,
+      alarmDescription: 'No healthy frontend targets',
+      treatMissingData: cloudwatch.TreatMissingData.BREACHING,
+    });
 
     // ============================================================
     // 出力
