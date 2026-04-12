@@ -141,6 +141,17 @@ export class InfraStack extends cdk.Stack {
       clusterName: `${projectName}-cluster`,
     });
 
+    // EC2 キャパシティ（Frontend 用）
+    cluster.addCapacity('Ec2Capacity', {
+      instanceType: ec2.InstanceType.of(ec2.InstanceClass.T4G, ec2.InstanceSize.MICRO),
+      desiredCapacity: 1,
+      minCapacity: 1,
+      maxCapacity: 2,
+      machineImage: ecs.EcsOptimizedImage.amazonLinux2023(ecs.AmiHardwareType.ARM),
+      vpcSubnets: { subnetType: ec2.SubnetType.PUBLIC },
+      associatePublicIpAddress: true,
+    });
+
     const logGroup = new logs.LogGroup(this, 'LogGroup', {
       logGroupName: `/ecs/${projectName}`,
       retention: logs.RetentionDays.ONE_WEEK,
@@ -197,21 +208,17 @@ export class InfraStack extends cdk.Stack {
     });
 
     // ============================================================
-    // 9. Frontend サービス (Fargate)
+    // 9. Frontend サービス (EC2) — 障害注入しやすいように EC2 ベース
     // ============================================================
-    const frontendTaskDef = new ecs.FargateTaskDefinition(this, 'FrontendTaskDef', {
-      cpu: 256,
-      memoryLimitMiB: 512,
-      runtimePlatform: {
-        cpuArchitecture: ecs.CpuArchitecture.ARM64,
-        operatingSystemFamily: ecs.OperatingSystemFamily.LINUX,
-      },
+    const frontendTaskDef = new ecs.Ec2TaskDefinition(this, 'FrontendTaskDef', {
+      networkMode: ecs.NetworkMode.AWS_VPC,
     });
 
     frontendTaskDef.addContainer('frontend', {
       image: ecs.ContainerImage.fromEcrRepository(frontendRepo, 'latest'),
       logging: ecs.LogDrivers.awsLogs({ streamPrefix: 'frontend', logGroup }),
       portMappings: [{ containerPort: 80 }],
+      memoryLimitMiB: 256,
     });
 
     // ============================================================
@@ -237,16 +244,13 @@ export class InfraStack extends cdk.Stack {
       healthCheckGracePeriod: cdk.Duration.seconds(60),
     });
 
-    // Frontend サービス
-    const frontendService = new ecs.FargateService(this, 'FrontendService', {
+    // Frontend サービス (EC2)
+    const frontendService = new ecs.Ec2Service(this, 'FrontendService', {
       cluster,
       taskDefinition: frontendTaskDef,
       desiredCount: 1,
       enableExecuteCommand: true,
-      assignPublicIp: true,
       securityGroups: [ecsSg],
-      vpcSubnets: { subnetType: ec2.SubnetType.PUBLIC },
-      healthCheckGracePeriod: cdk.Duration.seconds(60),
     });
 
     // ALB ルーティング: /api/* → Backend, それ以外 → Frontend
