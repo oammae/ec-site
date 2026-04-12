@@ -121,3 +121,29 @@ backend コンテナ (Rails)
 - Ruby と Node.js はパッケージが元々プロジェクト単位で分離されるので venv 的なものは不要
 - Python だけ venv が必要だが、mise で自動管理できる
 - macOS のシステム Ruby（/usr/bin/ruby）は消さない。mise が PATH で優先される
+
+## S3 + CloudFront + Presigned URL
+
+### 画像配信の構成
+
+```
+【アップロード】ブラウザ → S3 に直接 PUT（Presigned URL で一時許可、5分間有効）
+【表示】      ブラウザ → CloudFront → S3（OAC で常時アクセス可能）
+```
+
+- S3 は非公開のまま。直接アクセスすると 403
+- CloudFront が OAC（Origin Access Control）で S3 にアクセスする権限を持つ
+- OAC は CloudFront の機能。CDK の `withOriginAccessControl()` で自動設定
+
+### Presigned URL
+
+- Rails が AWS 認証情報を使って「期限付き・1ファイル限定・PUT のみ」の署名付き URL を発行
+- ブラウザがその URL で S3 に直接アップロード（Rails を経由しない）
+- S3 公開とは違い、URL が漏れても 5 分で無効になる
+
+### CloudFront のメリット（S3 公開との違い）
+
+- S3 に直接アクセスできない（CloudFront 経由のみ）
+- AWS Shield Standard が無料で組み込み（DDoS 対策）
+- キャッシュにより S3 へのリクエスト数が減る（コスト削減）
+- WAF を付けてアクセス制御も可能
