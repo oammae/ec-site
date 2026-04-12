@@ -108,7 +108,8 @@ AWS サービス（フェーズ 1）:
 | NetworkStack | VPC, セキュリティグループ | 1 番目 |
 | DataStack | RDS, S3, CloudFront | 2 番目 |
 | AuthStack | Cognito | 2 番目（並行可） |
-| AppStack | ECR, ECS, ALB | 3 番目（イメージ push 後） |
+| RegistryStack | ECR | 2 番目（並行可） |
+| AppStack | ECS, ALB | 3 番目（イメージ push 後） |
 
 メリット：
 - ECR だけ先にデプロイしてイメージを push してから ECS をデプロイできる
