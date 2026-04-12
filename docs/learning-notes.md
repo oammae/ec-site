@@ -109,3 +109,15 @@ backend コンテナ (Rails)
 
 - React からは `localhost:3000` でアクセスする（サービス名 `backend` ではない）
 - ポートが違う（5173 vs 3000）ので CORS 設定が必要
+
+## mise（ランタイムバージョンマネージャー）
+
+- mise は nvm, rbenv, pyenv の代替。1 つのツールで Ruby, Node.js, Python 等を管理
+- パッケージマネージャー（bundler, npm, pip）とは別物
+  - mise = 言語のバージョン切り替え
+  - bundler/npm/pip = 言語内のパッケージ管理
+- プロジェクトごとに `.mise.toml` でバージョンを指定
+- グローバル設定は `~/.config/mise/config.toml`
+- Ruby と Node.js はパッケージが元々プロジェクト単位で分離されるので venv 的なものは不要
+- Python だけ venv が必要だが、mise で自動管理できる
+- macOS のシステム Ruby（/usr/bin/ruby）は消さない。mise が PATH で優先される
