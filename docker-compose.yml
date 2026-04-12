@@ -30,6 +30,7 @@ services:
       RAILS_ENV: development
       AWS_PROFILE: user01
       S3_BUCKET: ec-site-product-images
+      CLOUDFRONT_DOMAIN: d2z3lb4634ksd2.cloudfront.net
     volumes:
       - ./backend:/rails
       - ~/.aws:/root/.aws:ro
