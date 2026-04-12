@@ -11,6 +11,6 @@ Rails.application.routes.draw do
     end
 
     # order
-    rosource :orders, only: [:index, :show, :create]
+    resources :orders, only: [:index, :show, :create]
   end
 end
