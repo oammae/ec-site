@@ -147,3 +147,50 @@ backend コンテナ (Rails)
 - AWS Shield Standard が無料で組み込み（DDoS 対策）
 - キャッシュにより S3 へのリクエスト数が減る（コスト削減）
 - WAF を付けてアクセス制御も可能
+
+## Cognito 認証
+
+### 仕組み
+
+```
+1. React → Cognito: ログイン（メール + パスワード）
+2. Cognito → React: JWT トークンを返す
+3. React → Rails: Authorization: Bearer <JWT> ヘッダーで API 呼び出し
+4. Rails → Cognito の公開鍵で JWT を検証 → ユーザー ID (sub) を取得
+```
+
+### CDK での設定
+
+- `UserPool` — ユーザー管理（メール認証、パスワードポリシー）
+- `UserPoolClient` — アプリからの接続設定（認証フロー、OAuth）
+- `autoVerify: { email: true }` で確認コードを自動送信（1日50通まで無料）
+
+### Rails 側
+
+- `app/services/cognito_authenticator.rb` — JWT を Cognito の公開鍵（JWKS）で検証
+- `ApplicationController` — 全コントローラ共通の `current_user_id` メソッド
+- JWT がなければ `X-User-Id` ヘッダーにフォールバック（開発用）
+
+### React 側
+
+- `AuthProvider` — Cognito の signIn/signUp/confirmSignUp/signOut を管理
+- `amazon-cognito-identity-js` ライブラリを使用
+- ブラウザで使うには `global` の polyfill が必要
+
+## Rails のディレクトリ構成
+
+| ディレクトリ | 責務 | 例 |
+|---|---|---|
+| `models/` | データの構造とルール | Product, Order |
+| `controllers/` | リクエスト/レスポンスの制御 | ProductsController |
+| `services/` | 外部サービス連携や複雑な処理 | CognitoAuthenticator |
+
+- ApplicationController には全 API 共通の処理（認証、エラーハンドリング）を書く
+- ビジネスロジックの詳細は services やモデルに分離する
+
+## Rails の Convention over Configuration (CoC) で学んだこと
+
+- コントローラ名は常に複数形（`resource :cart` でも `CartsController`）
+- `resource`（単数）は URL に ID なし、`resources`（複数）は ID あり
+- MVC のモデルとコントローラは 1 対 1 ではない（同じモデルを複数コントローラで使う）
+- Gemfile 変更後は `bundle install` + `docker compose build` が必要
