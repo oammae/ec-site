@@ -67,7 +67,7 @@ export default function CartPage() {
               id: 'quantity', header: '数量',
               cell: item => (
                 <SpaceBetween direction="horizontal" size="xs">
-                  <Button iconName="remove" variant="icon" onClick={() => updateQuantity(item.id, item.quantity - 1)} />
+                  <Button iconName="subtract-minus" variant="icon" onClick={() => updateQuantity(item.id, item.quantity - 1)} />
                   <Input value={String(item.quantity)} readOnly inputMode="numeric" type="text" />
                   <Button iconName="add-plus" variant="icon" onClick={() => updateQuantity(item.id, item.quantity + 1)} />
                 </SpaceBetween>
