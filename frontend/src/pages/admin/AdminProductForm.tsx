@@ -14,7 +14,7 @@ import Box from '@cloudscape-design/components/box'
 
 type Category = { id: number; name: string }
 
-const API_URL = 'http://localhost:3000/api/admin'
+const API_URL = `${import.meta.env.VITE_API_URL}/admin`
 
 export default function AdminProductForm() {
   const { id } = useParams()

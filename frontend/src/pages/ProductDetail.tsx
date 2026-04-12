@@ -15,7 +15,7 @@ type Product = {
   image_url: string | null; category: { id: number; name: string }
 }
 
-const API_URL = 'http://localhost:3000/api'
+const API_URL = import.meta.env.VITE_API_URL
 
 export default function ProductDetail() {
   const { id } = useParams()

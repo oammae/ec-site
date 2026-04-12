@@ -14,7 +14,7 @@ type Order = {
   created_at: string
 }
 
-const API_URL = 'http://localhost:3000/api'
+const API_URL = import.meta.env.VITE_API_URL
 const HEADERS = { 'X-User-Id': 'test-user-1' }
 
 const STATUS_MAP: Record<string, 'blue' | 'green' | 'grey'> = {
