@@ -88,8 +88,10 @@ AWS サービス（フェーズ 1）:
 
 - [x] プロジェクト構成の決定
 - [x] ローカル開発環境の構築（Docker Compose）
-- [ ] DB モデル作成
-- [ ] API 実装
-- [ ] React フロントエンド実装
+- [x] DB モデル作成（Category, Product, Cart, CartItem, Order, OrderItem）
+- [x] API 実装（商品、カテゴリ、カート、注文）
+- [x] React フロントエンド（商品一覧・詳細、カテゴリフィルタ、カート、注文）
+- [x] Cloudscape Design System 導入 + ダーク/ライトテーマ切り替え
 - [ ] Cognito 連携
 - [ ] S3 画像アップロード
+- [ ] 管理画面（商品登録）
