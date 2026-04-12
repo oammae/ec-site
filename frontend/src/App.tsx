@@ -1,52 +1,12 @@
-import { useEffect, useState } from 'react'
-import './App.css'
+import { Routes, Route } from 'react-router-dom'
+import ProductList from './pages/ProductList'
+import ProductDetail from './pages/ProductDetail'
 
-type Category = {
-  id: number
-  name: string
-}
-
-type Product = {
-  id: number
-  name: string
-  description: string
-  price: number
-  image_url: string | null
-  category: Category
-}
-
-const API_URL = 'http://localhost:3000/api'
-
-function App() {
-  const [products, setProducts] = useState<Product[]>([])
-  const [loading, setLoading] = useState(true)
-
-  useEffect(() => {
-    fetch(`${API_URL}/products`)
-      .then(res => res.json())
-      .then(data => {
-        setProducts(data)
-        setLoading(false)
-      })
-  }, [])
-
-  if (loading) return <p>読み込み中...</p>
-
+export default function App() {
   return (
-    <div>
-      <h1>EC サイト</h1>
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '16px' }}>
-        {products.map(product => (
-          <div key={product.id} style={{ border: '1px solid #ccc', padding: '16px', borderRadius: '8px' }}>
-            <h2>{product.name}</h2>
-            <p>{product.description}</p>
-            <p style={{ fontWeight: 'bold' }}>¥{product.price.toLocaleString()}</p>
-            <p style={{ color: '#666' }}>{product.category.name}</p>
-          </div>
-        ))}
-      </div>
-    </div>
+    <Routes>
+      <Route path="/" element={<ProductList />} />
+      <Route path="/products/:id" element={<ProductDetail />} />
+    </Routes>
   )
 }
-
-export default App
