@@ -1,18 +1,26 @@
-import { Routes, Route } from 'react-router-dom'
+import { Routes, Route, useNavigate } from 'react-router-dom'
 import '@cloudscape-design/global-styles/index.css'
 import TopNavigation from '@cloudscape-design/components/top-navigation'
 import { useTheme } from './ThemeProvider'
 import ProductList from './pages/ProductList'
 import ProductDetail from './pages/ProductDetail'
+import CartPage from './pages/CartPage'
 
 export default function App() {
   const { darkMode, toggleTheme } = useTheme()
+  const navigate = useNavigate()
 
   return (
     <>
       <TopNavigation
-        identity={{ title: 'EC サイト', href: '/' }}
+        identity={{ title: 'EC サイト', href: '/', onFollow: (e) => { e.preventDefault(); navigate('/') } }}
         utilities={[
+          {
+            type: 'button',
+            iconName: 'share',
+            text: 'カート',
+            onClick: () => navigate('/cart'),
+          },
           {
             type: 'button',
             iconName: darkMode ? 'star-filled' : 'star',
@@ -25,6 +33,7 @@ export default function App() {
         <Routes>
           <Route path="/" element={<ProductList />} />
           <Route path="/products/:id" element={<ProductDetail />} />
+          <Route path="/cart" element={<CartPage />} />
         </Routes>
       </div>
     </>
