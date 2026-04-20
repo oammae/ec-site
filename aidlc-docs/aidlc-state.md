@@ -3,7 +3,7 @@
 ## Project Information
 - **Project Type**: Brownfield
 - **Start Date**: 2026-04-20T00:00:00Z
-- **Current Stage**: CONSTRUCTION - Functional Design (All Units Complete)
+- **Current Stage**: CONSTRUCTION - Code Generation (All Units Complete)
 
 ## Execution Plan Summary
 - **Total Stages**: 13（うち実行: 7、スキップ: 4、完了: 5、プレースホルダー: 1）
@@ -46,5 +46,5 @@
 - [ ] CONSTRUCTION - NFR Requirements — SKIP
 - [ ] CONSTRUCTION - NFR Design — SKIP
 - [ ] CONSTRUCTION - Infrastructure Design — SKIP
-- [ ] CONSTRUCTION - Code Generation — EXECUTE（per-unit）
+- [x] CONSTRUCTION - Code Generation — Unit 1 (検索), Unit 2 (レビュー), Unit 3 (お気に入り)
 - [ ] CONSTRUCTION - Build and Test — EXECUTE

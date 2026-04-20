@@ -193,3 +193,37 @@
 - Unit 3 (お気に入り): business-logic-model.md, business-rules.md, domain-entities.md, frontend-components.md
 
 ---
+
+## Functional Design - User Approval + Code Generation Start
+**Timestamp**: 2026-04-20T00:21:00Z
+**User Input**: "お願いします。"
+**AI Response**: Functional Design 承認。Code Generation Part 1（Planning）を開始。
+**Context**: CONSTRUCTION - Code Generation, Part 1 Planning
+
+---
+
+## Code Generation - All Units Complete
+**Timestamp**: 2026-04-20T00:25:00Z
+**AI Response**: 全3ユニットのコード生成完了。18ステップすべて実行。TypeScript コンパイルエラーなし。
+**Context**: CONSTRUCTION - Code Generation, all 18 steps completed
+
+### 変更ファイル:
+**新規作成:**
+- backend/db/migrate/20260420131346_add_index_to_products_name.rb
+- backend/db/migrate/20260420131347_create_reviews.rb
+- backend/db/migrate/20260420131348_create_favorites.rb
+- backend/app/models/review.rb
+- backend/app/models/favorite.rb
+- backend/app/controllers/api/reviews_controller.rb
+- backend/app/controllers/api/favorites_controller.rb
+- frontend/src/pages/FavoritesPage.tsx
+
+**変更:**
+- backend/app/models/product.rb（スコープ + リレーション追加）
+- backend/app/controllers/api/products_controller.rb（検索・フィルタ・ソート + レビュー集計 + お気に入り判定）
+- backend/config/routes.rb（reviews, favorites ルート追加）
+- frontend/src/pages/ProductList.tsx（検索UI + 評価表示 + お気に入りボタン）
+- frontend/src/pages/ProductDetail.tsx（レビューセクション + お気に入りボタン）
+- frontend/src/App.tsx（お気に入りルート + ナビゲーション）
+
+---
