@@ -3,13 +3,16 @@ Rails.application.routes.draw do
 
   namespace :api do
     resources :categories, only: [:index]
-    resources :products, only: [:index, :show]
+    resources :products, only: [:index, :show] do
+      resources :reviews, only: [:index, :create]
+    end
 
     resource :cart, only: [:show] do
       resources :items, controller: 'cart_items', only: [:create, :update, :destroy]
     end
 
     resources :orders, only: [:index, :show, :create]
+    resources :favorites, only: [:index, :create, :destroy]
 
     # 管理画面用
     namespace :admin do
