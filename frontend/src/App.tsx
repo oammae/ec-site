@@ -10,6 +10,7 @@ import OrdersPage from './pages/OrdersPage'
 import OrderDetailPage from './pages/OrderDetailPage'
 import AdminProducts from './pages/admin/AdminProducts'
 import AdminProductForm from './pages/admin/AdminProductForm'
+import FavoritesPage from './pages/FavoritesPage'
 import LoginPage from './pages/LoginPage'
 
 export default function App() {
@@ -22,6 +23,12 @@ export default function App() {
       <TopNavigation
         identity={{ title: 'EC サイト', href: '/', onFollow: (e) => { e.preventDefault(); navigate('/') } }}
         utilities={[
+          {
+            type: 'button',
+            iconName: 'heart',
+            text: 'お気に入り',
+            onClick: () => navigate('/favorites'),
+          },
           {
             type: 'button',
             iconName: 'share',
@@ -65,6 +72,7 @@ export default function App() {
           <Route path="/" element={<ProductList />} />
           <Route path="/products/:id" element={<ProductDetail />} />
           <Route path="/cart" element={<CartPage />} />
+          <Route path="/favorites" element={<FavoritesPage />} />
           <Route path="/orders" element={<OrdersPage />} />
           <Route path="/orders/:id" element={<OrderDetailPage />} />
           <Route path="/admin/products" element={<AdminProducts />} />
