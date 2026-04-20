@@ -3,7 +3,7 @@
 ## Project Information
 - **Project Type**: Brownfield
 - **Start Date**: 2026-04-20T00:00:00Z
-- **Current Stage**: INCEPTION - Workflow Planning (Complete)
+- **Current Stage**: CONSTRUCTION - Functional Design (All Units Complete)
 
 ## Execution Plan Summary
 - **Total Stages**: 13（うち実行: 7、スキップ: 4、完了: 5、プレースホルダー: 1）
@@ -40,9 +40,9 @@
 - [x] INCEPTION - Requirements Analysis (2026-04-20)
 - [x] INCEPTION - User Stories — SKIP（デモ目的、要件明確）
 - [x] INCEPTION - Workflow Planning (2026-04-20)
-- [ ] INCEPTION - Application Design — EXECUTE
-- [ ] INCEPTION - Units Generation — EXECUTE
-- [ ] CONSTRUCTION - Functional Design — EXECUTE（per-unit）
+- [x] INCEPTION - Application Design (2026-04-20)
+- [x] INCEPTION - Units Generation (2026-04-20)
+- [x] CONSTRUCTION - Functional Design — Unit 1 (検索), Unit 2 (レビュー), Unit 3 (お気に入り)
 - [ ] CONSTRUCTION - NFR Requirements — SKIP
 - [ ] CONSTRUCTION - NFR Design — SKIP
 - [ ] CONSTRUCTION - Infrastructure Design — SKIP
