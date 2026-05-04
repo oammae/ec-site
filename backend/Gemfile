@@ -33,6 +33,11 @@ gem "aws-sdk-s3"
 gem "jwt"
 gem "net-http"
 
+# OpenTelemetry
+gem "opentelemetry-sdk", "~> 1.6"
+gem "opentelemetry-exporter-otlp", "~> 0.29"
+gem "opentelemetry-instrumentation-all", "~> 0.74"
+
 group :development, :test do
   # See https://guides.rubyonrails.org/debugging_rails_applications.html#debugging-with-the-debug-gem
   gem "debug", platforms: %i[ mri windows ], require: "debug/prelude"

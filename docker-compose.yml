@@ -23,6 +23,8 @@ services:
     depends_on:
       db:
         condition: service_healthy
+      otel-collector:
+        condition: service_started
     environment:
       DATABASE_HOST: db
       DATABASE_USERNAME: postgres
@@ -33,6 +35,7 @@ services:
       CLOUDFRONT_DOMAIN: d2z3lb4634ksd2.cloudfront.net
       COGNITO_USER_POOL_ID: ap-northeast-1_EycBcB80k
       COGNITO_CLIENT_ID: 6vknkcubbuaduo6g1geirmh09b
+      OTEL_EXPORTER_OTLP_ENDPOINT: http://otel-collector:4318
     volumes:
       - ./backend:/rails
       - ~/.aws:/root/.aws:ro
@@ -45,6 +48,22 @@ services:
     volumes:
       - ./frontend:/app
     command: sh -c "npm install && npm run dev -- --host 0.0.0.0"
+
+  jaeger:
+    image: jaegertracing/all-in-one:1.76.0
+    ports:
+      - "16686:16686"
+    environment:
+      COLLECTOR_OTLP_ENABLED: "true"
+
+  otel-collector:
+    image: otel/opentelemetry-collector-contrib:0.121.0
+    volumes:
+      - ./otel-collector-config.yml:/etc/otelcol-contrib/config.yaml
+    ports:
+      - "4318:4318"
+    depends_on:
+      - jaeger
 
 volumes:
   db-data:
